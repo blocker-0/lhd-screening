@@ -28,7 +28,9 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 import rasterio
-from pyproj import Transformer
+from pyproj import CRS, Transformer
+from pyproj.aoi import AreaOfInterest
+from pyproj.database import query_utm_crs_info
 from shapely.geometry import LineString, MultiLineString
 from shapely.ops import linemerge
 
@@ -76,43 +78,60 @@ def _to_linestring(geom) -> Optional[LineString]:
     return None
 
 
-def _cells_along_line(
-    line: LineString,
-    inv_transform,
-    pixel_m: float,
-) -> list[tuple[int, int, float]]:
-    """Walk a projected LineString and return (row, col, chainage_m) for each
-    unique DEM pixel the line crosses, in line order (first coord → last coord).
+def _local_utm_crs(lon: float, lat: float) -> CRS:
+    """Return the WGS-84 UTM zone CRS (units: metres) containing (lon, lat)."""
+    matches = query_utm_crs_info(
+        datum_name="WGS 84",
+        area_of_interest=AreaOfInterest(lon, lat, lon, lat),
+    )
+    if not matches:
+        raise RuntimeError(f"No UTM zone found for lon={lon}, lat={lat}.")
+    return CRS.from_epsg(int(matches[0].code))
 
-    Densifies at half-pixel spacing so no pixel is skipped on diagonal crossings.
+
+def _cells_along_line(
+    line_m: LineString,
+    to_dem: Optional[Transformer],
+    inv_transform,
+    step_m: float,
+) -> list[tuple[int, int, float]]:
+    """Walk a LineString in a metre-based CRS and return (row, col, chainage_m)
+    for each unique DEM pixel the line crosses, in line order.
+
+    line_m
+        Flowline in a projected CRS whose units are metres, so chainage is in metres.
+    to_dem
+        Transformer from line_m's CRS to the DEM's CRS, or None if they are the same.
+    step_m
+        Walking step in metres; must be at most half the DEM cell size so no
+        pixel is skipped on diagonal crossings.
     """
     cells: list[tuple[int, int, float]] = []
     seen: set[tuple[int, int]] = set()
     chainage = 0.0
-    coords = list(line.coords)
+    coords = list(line_m.coords)
+
+    def _add(xs: np.ndarray, ys: np.ndarray, chains: np.ndarray) -> None:
+        if to_dem is not None:
+            xs, ys = to_dem.transform(xs, ys)
+        for x, y, c in zip(np.atleast_1d(xs), np.atleast_1d(ys), np.atleast_1d(chains)):
+            col_f, row_f = inv_transform * (x, y)
+            rc = (int(row_f), int(col_f))
+            if rc not in seen:
+                seen.add(rc)
+                cells.append((rc[0], rc[1], float(c)))
 
     for i in range(len(coords) - 1):
         x0, y0 = coords[i][:2]
         x1, y1 = coords[i + 1][:2]
         seg_len = np.hypot(x1 - x0, y1 - y0)
-        n_steps = max(int(np.ceil(seg_len / (pixel_m * 0.5))), 1)
-        for j in range(n_steps):
-            t = j / n_steps
-            x = x0 + t * (x1 - x0)
-            y = y0 + t * (y1 - y0)
-            col_f, row_f = inv_transform * (x, y)
-            rc = (int(row_f), int(col_f))
-            if rc not in seen:
-                seen.add(rc)
-                cells.append((rc[0], rc[1], chainage + t * seg_len))
+        n_steps = max(int(np.ceil(seg_len / step_m)), 1)
+        t = np.arange(n_steps) / n_steps
+        _add(x0 + t * (x1 - x0), y0 + t * (y1 - y0), chainage + t * seg_len)
         chainage += seg_len
 
-    # Final vertex
     x1, y1 = coords[-1][:2]
-    col_f, row_f = inv_transform * (x1, y1)
-    rc = (int(row_f), int(col_f))
-    if rc not in seen:
-        cells.append((rc[0], rc[1], chainage))
+    _add(np.array([x1]), np.array([y1]), np.array([chainage]))
 
     return cells
 
@@ -153,7 +172,8 @@ def sample_dem_along_flowlines(
     upstream_reach_geom
         Shapely geometry of the upstream COMID flowline (EPSG:4326), or None.
     dem_path
-        Path to the trimmed/staged DEM raster (any projected CRS).
+        Path to the trimmed/staged DEM raster: a projected CRS in metres, or a
+        geographic CRS (degrees). Any other unit (e.g. feet) raises an error.
 
     Returns
     -------
@@ -164,21 +184,42 @@ def sample_dem_along_flowlines(
         col    — DEM column index
     """
     with rasterio.open(dem_path) as src:
-        dem_crs = src.crs
+        dem_crs = CRS.from_user_input(src.crs)
         inv_tf  = ~src.transform
-        pixel_m = abs(src.transform.a)
+        cell_x, cell_y = abs(src.transform.a), abs(src.transform.e)
         nrows, ncols = src.shape
         nodata  = src.nodata
         band    = src.read(1)
 
     tf = Transformer.from_crs("EPSG:4326", dem_crs, always_xy=True)
 
+    # Every distance and slope rule downstream (search windows, flat-pool
+    # threshold) is written in metres, so chainage must be measured in metres
+    # whatever the DEM's units are (F-002).
+    if dem_crs.is_geographic:
+        # Degrees: walk the line in the local UTM zone instead. Metre-based
+        # DEMs keep their own CRS below so their results don't change.
+        metric_crs = _local_utm_crs(dam_lon, dam_lat)
+        to_metric = Transformer.from_crs("EPSG:4326", metric_crs, always_xy=True)
+        to_dem = Transformer.from_crs(metric_crs, dem_crs, always_xy=True)
+        # A degree of longitude is shortest, so it sets the smallest cell side.
+        deg_m = 111_320.0
+        cell_m = min(cell_y * deg_m, cell_x * deg_m * np.cos(np.radians(dam_lat)))
+    else:
+        unit = dem_crs.axis_info[0].unit_name if dem_crs.axis_info else ""
+        if unit not in ("metre", "meter"):
+            raise RuntimeError(
+                f"DEM {dem_path} uses unit '{unit}'; only metres or degrees are supported."
+            )
+        to_metric, to_dem = tf, None
+        cell_m = min(cell_x, cell_y)
+
     def _geom_to_cells(geom) -> list[tuple[int, int, float]]:
         ls = _to_linestring(geom)
         if ls is None:
             return []
-        proj_coords = [tf.transform(x, y) for x, y in ls.coords]
-        return _cells_along_line(LineString(proj_coords), inv_tf, pixel_m)
+        xs, ys = to_metric.transform(*np.asarray(ls.coords)[:, :2].T)
+        return _cells_along_line(LineString(zip(xs, ys)), to_dem, inv_tf, cell_m * 0.5)
 
     dam_cells = _geom_to_cells(dam_reach_geom)
     if not dam_cells:
