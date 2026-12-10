@@ -1,5 +1,10 @@
 # lhd-screening
 
+> This is Paige's fork of
+> [millecal000/lhd-screening](https://github.com/millecal000/lhd-screening),
+> being reworked to make it her own. Credit for the original project and its
+> pipeline goes to its authors.
+
 Public-facing low-head dam (LHD) screening tool. It combines a Leaflet map of
 ~20k known LHDs with an offline hydraulic screening pipeline built on the
 **National Water Model (NWM)** that estimates each dam's crest length, height,
@@ -63,14 +68,19 @@ with GDAL and PROJ bundled. Install [uv](https://docs.astral.sh/uv/), then from
 the repo root:
 
 ```bash
-uv sync                                   # creates .venv from pyproject.toml
-uv run python backend/run_wsp_pipeline.py --help
+uv sync --frozen                          # installs the exact versions in uv.lock
+uv run --frozen python backend/run_wsp_pipeline.py --help
 ```
+
+In PowerShell, run `$env:PYTHONUTF8 = "1"` first: the pipeline prints
+characters (such as `→`) that Windows' default encoding can't show.
 
 Prefix any command in this README with `uv run` instead of activating an
 environment (or activate `.venv` yourself).
 
 ### Option B: conda / micromamba
+
+This is the older setup; use uv (Option A) unless you have a reason not to.
 
 Commands in this section are written for **Anaconda PowerShell Prompt** on
 Windows. Run them one line at a time from the repo root (the folder that
@@ -229,7 +239,7 @@ A ledger at `<staging-root>/wsp_ledger.json` tracks each batch:
 Reruns skip `ready_to_archive` and `archived`; `partial` and `errored`
 batches are retried automatically.
 
-### Master CSV columns written by the pipeline
+### Master table columns written by the pipeline
 
 | Column | Meaning |
 | --- | --- |
@@ -243,8 +253,8 @@ batches are retried automatically.
 `compute_wsp_danger_range.py` also drops obsolete ARC-only columns
 (`Dam_Height_GIS_Ft`, `Dam_Length_GIS_Ft`, `Tailwater_a`, `Tailwater_b`,
 `Rp100_cms`, `Qmin_stable`, `Qmax_stable`). It is incremental: dams that
-already have `Qmin_env` are skipped. It writes to both `data/` and
-`frontend/data/` copies of the CSV.
+already have `Qmin_env` are skipped. It writes back to the dam table
+(`data/full_lhd_website.parquet` by default; `--table` picks another).
 
 The aggregate step only updates dams that have a `wsp_result.json` under
 `--local-staging-root` (or an `--existing-data-dir`). Every other dam keeps
@@ -386,6 +396,11 @@ backend/
   diagnose_wsp_failures.py        # failure summary CSV
   reset_wsp_cache.py              # relabel/delete cached failures
   test_nhd_wsp.py                 # single-dam test driver
+  audit_non_lhd_outputs.py        # find output for dams reviewed as not LHDs
+  diagnose_failures.py            # per-dam failure diagnostics (ARC-era layout)
+  estimate_dam_height_lite.py     # standalone height estimator, for validation
+  validate_dam_height_lite.py     # compare lite estimator and ARC against NID
+  fetch_lhd_review_metadata.py    # merge NID review fields into the dam table
   screening/                      # WSP sampling + node pickers (wsp.py, etc.)
   lhd_processor/                  # hydraulics (solve_weir_geom) + data download
   arc_archive/                    # archived ARC pipeline (not used)
@@ -394,6 +409,7 @@ data/
 frontend/
   index.html, mapping-logic.js, hydraulics.js, css/
   data/                           # nwm_fdc.json, synthetic_rating_curves.json, fdc/, src/
+docs/plans/                       # plans, findings (F-###), future work (FW-###)
 scripts/                          # data enrichment + validation/paper scripts
 cache/                            # WBD GPKG (auto-downloaded, gitignored)
 ```
@@ -404,6 +420,9 @@ They belong to the archived workflow and paper comparisons; the active
 pipeline only uses `screening/wsp.py` (plus constants from `reach.py`).
 
 ## Known gotchas
+
+Open bugs and their evidence are tracked in
+[`docs/plans/README.md`](docs/plans/README.md).
 
 - **TNM outages.** `stage_nhd_dem` calls `tnmaccess.nationalmap.gov`. During an
   outage, dams without cached DEMs get no tiles and are cached as `no_dem`.
