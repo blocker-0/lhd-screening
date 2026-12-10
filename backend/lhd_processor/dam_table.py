@@ -85,7 +85,7 @@ def _check_parquet_path(path: Path) -> None:
         raise DamTableFormatError(
             f"{path} is a CSV file. The dam table is now stored as Parquet.\n"
             f"Convert it once with:\n"
-            f"  uv run --frozen python scripts/convert_dam_table_to_parquet.py "
+            f"  uv run --frozen python scripts/maintenance/convert_dam_table_to_parquet.py "
             f"--csv \"{path}\" --out \"{path.with_suffix('.parquet')}\"\n"
             f"then point this command at the .parquet file."
         )

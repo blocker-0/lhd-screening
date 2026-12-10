@@ -9,7 +9,7 @@ extracted filenames.
 
 Usage
 -----
-    python scripts/repair_zipped_dem_tiles.py --staging-dir /path/to/staging
+    python scripts/maintenance/repair_zipped_dem_tiles.py --staging-dir /path/to/staging
 
 Idempotent: rerunning after a successful pass is a no-op.
 """

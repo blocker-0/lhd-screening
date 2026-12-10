@@ -6,13 +6,13 @@ Adds a GNIS_Name column by finding the nearest NHDPlus flowline for each dam.
 Two modes:
 
   1. Local file (recommended — fast, works offline):
-       python scripts/enrich_gnis_name.py --nhd-file /path/to/NHDFlowline.gpkg
+       python scripts/enrichment/enrich_gnis_name.py --nhd-file /path/to/NHDFlowline.gpkg
 
      Download NHDPlus Medium Resolution flowlines from:
        https://www.usgs.gov/national-hydrography/access-national-hydrography-products
 
   2. API mode (no download required, queries USGS WFS by state bbox, slower):
-       python scripts/enrich_gnis_name.py
+       python scripts/enrichment/enrich_gnis_name.py
 
      Requires: pip install pynhd
 
@@ -31,7 +31,7 @@ import pandas as pd
 from shapely.geometry import box
 
 # Make backend/ importable so this script uses the shared dam-table module.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 from lhd_processor.dam_table import DEFAULT_DAM_TABLE, read_dam_table, write_dam_table  # noqa: E402
 
 TABLE_DEFAULT = DEFAULT_DAM_TABLE  # data/full_lhd_website.parquet

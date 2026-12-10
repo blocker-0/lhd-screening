@@ -1,7 +1,7 @@
 """
 One-time conversion of the master dam table from CSV to Parquet.
 
-    uv run --frozen python scripts/convert_dam_table_to_parquet.py
+    uv run --frozen python scripts/maintenance/convert_dam_table_to_parquet.py
 
 Reads  data/full_lhd_website.csv      (strictly UTF-8; stops if it is not)
 Writes data/full_lhd_website.parquet  (through lhd_processor.dam_table)
@@ -28,7 +28,7 @@ from pathlib import Path
 import pandas as pd
 
 # Make backend/ importable when run from the repository root.
-_REPO_ROOT = Path(__file__).resolve().parent.parent
+_REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_REPO_ROOT / "backend"))
 
 from lhd_processor.dam_table import read_dam_table, write_dam_table  # noqa: E402

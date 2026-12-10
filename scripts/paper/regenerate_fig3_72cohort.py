@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CSV  = ROOT / "output" / "paper_stats_per_dam.csv"
 PNG  = ROOT / "output" / "height_method_comparison.png"
 

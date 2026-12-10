@@ -31,7 +31,7 @@ Outputs:
   output/joint_error_propagation.png
 
 Usage:
-    python scripts/joint_error_propagation.py
+    python scripts/paper/joint_error_propagation.py
 """
 from __future__ import annotations
 import json
@@ -42,8 +42,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts" / "comparisons"))
 sys.path.insert(0, str(ROOT / "backend"))
 
 from compare_width_methods import (

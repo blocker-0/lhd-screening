@@ -18,9 +18,9 @@ NID_Match_Federal_ID / NID_Match_Dist_M.
 The NID national CSV (~92k dams) is downloaded once and cached locally. Use
 --nid-csv to point at an existing copy.
 
-    python scripts/enrich_nid_height.py                 # download + match
-    python scripts/enrich_nid_height.py --radius 100    # looser match
-    python scripts/enrich_nid_height.py --out /tmp/preview.parquet
+    python scripts/enrichment/enrich_nid_height.py                 # download + match
+    python scripts/enrichment/enrich_nid_height.py --radius 100    # looser match
+    python scripts/enrichment/enrich_nid_height.py --out /tmp/preview.parquet
 
 Requirements: pandas, numpy, scikit-learn, requests
 """
@@ -35,11 +35,11 @@ import pandas as pd
 from sklearn.neighbors import BallTree
 
 # Make backend/ importable so this script uses the shared dam-table module.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 from lhd_processor.dam_table import DEFAULT_DAM_TABLE, read_dam_table, write_dam_table  # noqa: E402
 
 TABLE_DEFAULT = DEFAULT_DAM_TABLE  # data/full_lhd_website.parquet
-NID_CACHE_DEFAULT = Path(__file__).resolve().parent.parent / "frontend" / "data" / "nid_nation.csv"
+NID_CACHE_DEFAULT = Path(__file__).resolve().parents[2] / "frontend" / "data" / "nid_nation.csv"
 NID_URL = "https://nid.sec.usace.army.mil/api/nation/csv"
 EARTH_RADIUS_M = 6_371_000.0
 

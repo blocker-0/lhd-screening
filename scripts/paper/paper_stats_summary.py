@@ -9,7 +9,7 @@ Outputs:
   output/paper_placeholders.txt      — fill-in-the-blanks block
 
 Usage:
-    python scripts/paper_stats_summary.py
+    python scripts/paper/paper_stats_summary.py
 """
 from __future__ import annotations
 import json, sys
@@ -18,8 +18,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts" / "comparisons"))
 sys.path.insert(0, str(ROOT / "backend"))
 
 from compare_width_methods import (

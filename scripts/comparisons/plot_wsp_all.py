@@ -19,7 +19,7 @@ y is normalised by subtracting DEM_Elev at the snap cell so every profile
 sits at 0 at the dam location.
 
 Usage:
-    python scripts/plot_wsp_all.py
+    python scripts/comparisons/plot_wsp_all.py
 """
 from __future__ import annotations
 import json

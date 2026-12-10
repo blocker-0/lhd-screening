@@ -56,8 +56,8 @@ Pipeline (must change):
 
 Also, for uniformity:
 
-- `assign_huc8.py` 100/138, `assign_nhd_comid.py` 244/285, `build_synthetic_rating_curves.py` 195, `analyze_wsp_predictions.py` 101, `diagnose_wsp_failures.py` 212–213, `scripts/enrich_nid_height.py` 67/94/190, `scripts/merge_flat_into_huc.py` 34.
-- Plain `open()` with no encoding (cp1252 on Windows): `fetch_lhd_review_metadata.py` 90/126/141, `scripts/osm_rename_dams.py` 92/204.
+- `assign_huc8.py` 100/138, `assign_nhd_comid.py` 244/285, `build_synthetic_rating_curves.py` 195, `analyze_wsp_predictions.py` 101, `diagnose_wsp_failures.py` 212–213, `scripts/enrichment/enrich_nid_height.py` 67/94/190, `scripts/maintenance/merge_flat_into_huc.py` 34.
+- Plain `open()` with no encoding (cp1252 on Windows): `fetch_lhd_review_metadata.py` 90/126/141, `scripts/enrichment/osm_rename_dams.py` 92/204.
 - Default-UTF-8 reads that don't accept Excel's marker: `build_nwm_fdc.py` 134, `estimate_dam_height_lite.py` 1031, `validate_dam_height_lite.py` 46.
 
 **3c. Failures must be loud.** `_update_csv` currently catches every error and prints WARN (`run_wsp_pipeline.py` 689–698), which is how 585 failures went unnoticed. Change: a failure prints `ERROR`, is counted, and the run ends with a non-zero exit and an `ERRORS: n` summary line.

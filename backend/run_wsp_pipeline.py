@@ -718,7 +718,7 @@ def _cmd_run(args: argparse.Namespace) -> None:
 
     if not args.dams_table.exists():
         sys.exit(f"Dam table not found: {args.dams_table}\n"
-                 f"Convert the CSV once with scripts/convert_dam_table_to_parquet.py")
+                 f"Convert the CSV once with scripts/maintenance/convert_dam_table_to_parquet.py")
     dams = read_dam_table(args.dams_table)
     if "HUC8" not in dams.columns:
         sys.exit(f"{args.dams_table} has no HUC8 column.\nRun: python backend/assign_huc8.py")

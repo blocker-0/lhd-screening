@@ -83,9 +83,9 @@ they were left out of the Parquet change.
 
 | File | Line | What | Risk | Fix |
 | --- | --- | --- | --- | --- |
-| `scripts/enrich_nid_height.py` | 71 | Reads the NID national CSV (`frontend/data/nid_nation.csv`) as latin-1. The file is valid UTF-8 (329 non-ASCII bytes). | Low: only numeric NID fields and the Federal ID are copied into the dam table | `encoding="utf-8-sig"` |
-| `scripts/enrich_nid_height.py` | 67 | Reads the NID preamble line with Windows' default encoding | Low: only the date is used | `encoding="utf-8-sig"` |
-| `scripts/osm_rename_dams.py` | log writes | `osm_rename_log.csv` and `osm_rename_progress.log` are written with Windows' default encoding (cp1252) | Medium: an OSM name with a character cp1252 lacks would crash the script after the table is written | `encoding="utf-8"` on both `open()` calls |
+| `scripts/enrichment/enrich_nid_height.py` | 71 | Reads the NID national CSV (`frontend/data/nid_nation.csv`) as latin-1. The file is valid UTF-8 (329 non-ASCII bytes). | Low: only numeric NID fields and the Federal ID are copied into the dam table | `encoding="utf-8-sig"` |
+| `scripts/enrichment/enrich_nid_height.py` | 67 | Reads the NID preamble line with Windows' default encoding | Low: only the date is used | `encoding="utf-8-sig"` |
+| `scripts/enrichment/osm_rename_dams.py` | log writes | `osm_rename_log.csv` and `osm_rename_progress.log` are written with Windows' default encoding (cp1252) | Medium: an OSM name with a character cp1252 lacks would crash the script after the table is written | `encoding="utf-8"` on both `open()` calls |
 | `backend/run_wsp_pipeline.py` and others | many | JSON files opened without `encoding=` | Very low: `json.dump` writes ASCII by default | Add `encoding="utf-8"` for consistency |
 | PowerShell `Tee-Object` logs | – | PowerShell 5.1 writes UTF-16 logs; `→` and `—` show as `ΓåÆ` and `ΓÇö` | Cosmetic; log readers must expect UTF-16 | Use `Out-File -Encoding utf8` or PowerShell 7 |
 

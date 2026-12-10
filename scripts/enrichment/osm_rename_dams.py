@@ -18,13 +18,15 @@ from pathlib import Path
 import pandas as pd
 
 # Make backend/ importable so this script uses the shared dam-table module.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 from lhd_processor.dam_table import DEFAULT_DAM_TABLE, read_dam_table, write_dam_table  # noqa: E402
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 SRC = DEFAULT_DAM_TABLE  # data/full_lhd_website.parquet
-LOG_CSV = ROOT / 'scripts' / 'osm_rename_log.csv'
-PROGRESS = ROOT / 'scripts' / 'osm_rename_progress.log'
+LOG_DIR = ROOT / 'output' / 'osm_rename'  # output/ is gitignored: these logs are rewritten each run
+LOG_DIR.mkdir(parents=True, exist_ok=True)
+LOG_CSV = LOG_DIR / 'osm_rename_log.csv'
+PROGRESS = LOG_DIR / 'osm_rename_progress.log'
 CACHE_DIR = ROOT / 'cache' / 'osm_dams'
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 

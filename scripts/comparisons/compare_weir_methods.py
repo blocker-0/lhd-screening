@@ -7,7 +7,7 @@ Method A — ARC perpendicular sampling (current pipeline)
   (VDT.txt, Curve.csv, XS.txt) under --results-dir/{site_id}/.
 
 Method B — Pool-mask + crest tracing (proposed)
-  Wraps `scripts/_pool_weir_method.pool_weir_length`. Reads the DEM
+  Wraps `scripts/comparisons/_pool_weir_method.pool_weir_length`. Reads the DEM
   and flowline directly from paths stored in the database; no ARC dependency.
 
 For every dam in the database:
@@ -23,14 +23,14 @@ Outputs
 Usage
 -----
     # TDX flowlines + TDX_GEO_50 ARC results
-    python scripts/compare_weir_methods.py \\
+    python scripts/comparisons/compare_weir_methods.py \\
         --dams-db /Volumes/KenDrive/lhd_testing/lhd_database_50.xlsx \\
         --results-dir /Volumes/KenDrive/lhd_testing/TDX_GEO_50 \\
         --flowline-source tdx \\
         --output-dir output/weir_comparison_tdx_geo_50
 
     # NHD flowlines + NHD_NWM_50 ARC results
-    python scripts/compare_weir_methods.py \\
+    python scripts/comparisons/compare_weir_methods.py \\
         --dams-db /Volumes/KenDrive/lhd_testing/lhd_database_50.xlsx \\
         --results-dir /Volumes/KenDrive/lhd_testing/NHD_NWM_50 \\
         --flowline-source nhd \\
@@ -47,9 +47,9 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-_REPO_ROOT = Path(__file__).resolve().parent.parent
+_REPO_ROOT = Path(__file__).resolve().parents[2]
 _BACKEND = _REPO_ROOT / "backend"
-_SCRIPTS = _REPO_ROOT / "scripts"
+_SCRIPTS = Path(__file__).resolve().parent
 for p in (_BACKEND, _SCRIPTS):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))

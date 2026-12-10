@@ -24,7 +24,7 @@ from typing import Dict, List, Tuple
 import pandas as pd
 
 # Make backend/ importable so this script uses the shared dam-table module.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 from lhd_processor.dam_table import DEFAULT_DAM_TABLE, read_dam_table  # noqa: E402
 
 _REUSE_SUBDIRS = ("DEM", "STRM", "LAND", "FLOW", "RESULTS")

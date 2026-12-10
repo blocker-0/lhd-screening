@@ -15,7 +15,7 @@ Baseline: current snap-cell approach (weir_length_m from analysis_summary.json).
 Output: scatter plots + printed stats for all three methods.
 
 Usage:
-    python scripts/compare_width_methods.py
+    python scripts/comparisons/compare_width_methods.py
 """
 from __future__ import annotations
 import json
@@ -27,7 +27,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 # ── backend on path ──────────────────────────────────────────────────────────
-_BACKEND = Path(__file__).resolve().parents[1] / "backend"
+_BACKEND = Path(__file__).resolve().parents[2] / "backend"
 if str(_BACKEND) not in sys.path:
     sys.path.insert(0, str(_BACKEND))
 from screening.reach import (

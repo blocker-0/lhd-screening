@@ -17,7 +17,7 @@ Once the tailwater location is chosen, dam height P is solved via:
 where y_t = WSE_ds - BaseElev_ds  and  delta_wse = WSE_us - WSE_ds.
 
 Usage:
-    python scripts/compare_height_methods.py
+    python scripts/comparisons/compare_height_methods.py
 """
 from __future__ import annotations
 import json
@@ -29,7 +29,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 # ── backend on path ───────────────────────────────────────────────────────────
-_BACKEND = Path(__file__).resolve().parents[1] / "backend"
+_BACKEND = Path(__file__).resolve().parents[2] / "backend"
 if str(_BACKEND) not in sys.path:
     sys.path.insert(0, str(_BACKEND))
 from lhd_processor.hydraulics import solve_weir_geom

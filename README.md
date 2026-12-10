@@ -410,12 +410,12 @@ frontend/
   index.html, mapping-logic.js, hydraulics.js, css/
   data/                           # nwm_fdc.json, synthetic_rating_curves.json, fdc/, src/
 docs/plans/                       # plans, findings (F-###), future work (FW-###)
-scripts/                          # data enrichment + validation/paper scripts
+scripts/                          # paper/, comparisons/, enrichment/, maintenance/ (see scripts/README.md)
 cache/                            # WBD GPKG (auto-downloaded, gitignored)
 ```
 
 Some shared helpers (`backend/screening/height.py`, `width.py`, `reach.py`) and
-several comparison scripts in `scripts/` still reference ARC output formats.
+several comparison scripts in `scripts/comparisons/` still reference ARC output formats.
 They belong to the archived workflow and paper comparisons; the active
 pipeline only uses `screening/wsp.py` (plus constants from `reach.py`).
 
